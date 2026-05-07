@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import MaterialChecklist from './MaterialChecklist'
+import ExperimentCTA from './ExperimentCTA'
+import ExperimentFooterCTA from './ExperimentFooterCTA'
 
 export const revalidate = 3600
 
@@ -24,11 +25,7 @@ export async function generateStaticParams() {
 }
 
 async function getExperiment(slug: string) {
-  const { data } = await supabase
-    .from('experiments')
-    .select('*')
-    .eq('slug', slug)
-    .single()
+  const { data } = await supabase.from('experiments').select('*').eq('slug', slug).single()
   return data
 }
 
@@ -60,10 +57,10 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
   const theme = CATEGORY_THEME[exp.category as keyof typeof CATEGORY_THEME] ?? CATEGORY_THEME.kimia
 
   return (
-    <main className="max-w-[480px] mx-auto px-4 py-6 flex flex-col gap-4">
+    <main className="max-w-120 mx-auto px-4 py-6 flex flex-col gap-4">
 
       {/* Back */}
-      <Link href="/" className="text-sm text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-1">
+      <Link href="/" className="text-sm text-gray-400 hover:text-gray-600 transition-colors">
         ← Kembali ke semua eksperimen
       </Link>
 
@@ -77,7 +74,7 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
       </div>
 
       {/* 2. Hero */}
-      <div className={`bg-gradient-to-br ${theme.gradient} rounded-2xl h-40 flex items-center justify-center`}>
+      <div className={`bg-linear-to-br ${theme.gradient} rounded-2xl h-40 flex items-center justify-center`}>
         <span className="text-7xl drop-shadow-lg">{theme.emoji}</span>
       </div>
 
@@ -103,9 +100,7 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
       </SectionCard>
 
       {/* 5. Bahan & Alat */}
-      <SectionCard title="🛒 Bahan & Alat">
-        <MaterialChecklist materials={exp.materials ?? []} />
-      </SectionCard>
+      <ExperimentCTA materials={exp.materials ?? []} slug={slug} />
 
       {/* 6. Langkah-Langkah */}
       <SectionCard title="📋 Langkah-Langkah">
@@ -140,9 +135,7 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
         <div className="flex flex-col gap-3">
           {(exp.challenges ?? []).map((c: { stars: number; text: string }, i: number) => (
             <div key={i} className="flex gap-3 items-start p-3 bg-yellow-50 rounded-xl border border-yellow-100">
-              <span className="text-base leading-none shrink-0">
-                {'⭐'.repeat(c.stars)}
-              </span>
+              <span className="text-base leading-none shrink-0">{'⭐'.repeat(c.stars)}</span>
               <p className="text-sm text-gray-700 leading-relaxed">{c.text}</p>
             </div>
           ))}
@@ -151,36 +144,26 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
 
       {/* 9. Catatan Keamanan */}
       <div className="bg-red-50 border border-red-200 rounded-2xl p-5">
-        <h2 className="text-lg font-bold text-red-700 mb-2 flex items-center gap-2" style={{ fontFamily: 'var(--font-fredoka)' }}>
+        <h2 className="text-lg font-bold text-red-700 mb-2" style={{ fontFamily: 'var(--font-fredoka)' }}>
           ⚠️ Catatan Keamanan
         </h2>
         <p className="text-sm text-red-700 leading-relaxed">{exp.safety_note}</p>
       </div>
 
-      {/* 10. Prev / Next nav */}
-      <div className="grid grid-cols-2 gap-3 mt-2">
-        {prev ? (
-          <Link href={`/experiments/${prev.slug}`} className="group">
-            <div className="bg-white border border-gray-200 rounded-xl p-4 h-full hover:border-orange-300 hover:shadow-sm transition-all">
-              <p className="text-xs text-gray-400 mb-1">← Sebelumnya</p>
-              <p className="text-sm font-semibold text-gray-700 leading-snug group-hover:text-orange-500 transition-colors">
-                #{prev.number} {prev.title}
-              </p>
-            </div>
-          </Link>
-        ) : <div />}
+      {/* 10. Prev nav */}
+      {prev && (
+        <Link href={`/experiments/${prev.slug}`} className="group">
+          <div className="bg-white border border-gray-200 rounded-xl p-4 hover:border-orange-300 hover:shadow-sm transition-all">
+            <p className="text-xs text-gray-400 mb-1">← Eksperimen Sebelumnya</p>
+            <p className="text-sm font-semibold text-gray-700 group-hover:text-orange-500 transition-colors">
+              #{prev.number} — {prev.title}
+            </p>
+          </div>
+        </Link>
+      )}
 
-        {next ? (
-          <Link href={`/experiments/${next.slug}`} className="group">
-            <div className="bg-white border border-gray-200 rounded-xl p-4 h-full text-right hover:border-orange-300 hover:shadow-sm transition-all">
-              <p className="text-xs text-gray-400 mb-1">Selanjutnya →</p>
-              <p className="text-sm font-semibold text-gray-700 leading-snug group-hover:text-orange-500 transition-colors">
-                #{next.number} {next.title}
-              </p>
-            </div>
-          </Link>
-        ) : <div />}
-      </div>
+      {/* CTA — paling bawah, user harus scroll dulu */}
+      <ExperimentFooterCTA slug={slug} next={next} />
 
     </main>
   )
