@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import ExperimentCTA from './ExperimentCTA'
 import ExperimentFooterCTA from './ExperimentFooterCTA'
@@ -74,9 +75,21 @@ export default async function ExperimentDetail({ params }: { params: Promise<{ s
       </div>
 
       {/* 2. Hero */}
-      <div className={`bg-linear-to-br ${theme.gradient} rounded-2xl h-40 flex items-center justify-center`}>
-        <span className="text-7xl drop-shadow-lg">{theme.emoji}</span>
-      </div>
+      {exp.image_url ? (
+        <div className="relative rounded-2xl h-48 overflow-hidden">
+          <Image
+            src={exp.image_url}
+            alt={exp.title}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+      ) : (
+        <div className={`bg-linear-to-br ${theme.gradient} rounded-2xl h-40 flex items-center justify-center`}>
+          <span className="text-7xl drop-shadow-lg">{theme.emoji}</span>
+        </div>
+      )}
 
       {/* 3. Badge row */}
       <div className="flex flex-wrap gap-2">
